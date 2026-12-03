@@ -22,7 +22,7 @@ const startHandler = createStartHandler({
   // request's locale is loaded (memoized) in the wrapper below first.
   createRouter: () => {
     const locale = getLocaleFromRequest();
-    const i18n = setupI18n({ locale, messages: {} });
+    const i18n = setupI18n({});
     i18n.loadAndActivate({
       locale,
       messages: loadedMessages.get(locale) ?? {},
