@@ -1,4 +1,4 @@
-import type { I18n } from '@lingui/core';
+import type { I18n, Messages } from '@lingui/core';
 
 export const locales = {
   en: 'English',
@@ -37,7 +37,7 @@ export function getClientLocale(): string {
  * Auto-discover and load all translation catalogs (global + all features)
  * @param locale any locale string
  */
-export async function dynamicActivate(i18n: I18n, locale: string) {
+async function loadAllCatalogs(locale: string) {
   // Define all catalogs to load
   const catalogs = [
     // Global translations (header, common UI)
@@ -60,8 +60,24 @@ export async function dynamicActivate(i18n: I18n, locale: string) {
   const allCatalogs = await Promise.all(catalogPromises);
 
   // Merge all catalogs into single messages object
-  const mergedMessages = Object.assign({}, ...allCatalogs);
+  return Object.assign({}, ...allCatalogs) as Messages;
+}
 
+// Merged catalogs per supported locale. Loading is memoized so a server does
+// the dynamic imports and the merge once, not on every request.
+const messagesByLocale = new Map<string, Promise<Messages>>();
+
+export function loadMessages(locale: string): Promise<Messages> {
+  const key = isLocaleValid(locale) ? locale : defaultLocale;
+  let loaded = messagesByLocale.get(key);
+  if (!loaded) {
+    loaded = loadAllCatalogs(key);
+    messagesByLocale.set(key, loaded);
+  }
+  return loaded;
+}
+
+export async function dynamicActivate(i18n: I18n, locale: string) {
   // Load and activate with merged translations
-  i18n.loadAndActivate({ locale, messages: mergedMessages });
+  i18n.loadAndActivate({ locale, messages: await loadMessages(locale) });
 }

@@ -48,7 +48,9 @@ const getAuthConfig = serverOnly(() => {
       enabled: true,
     },
 
-    trustedOrigins: [env.CORS_ORIGIN || ''],
+    // An empty string is not a valid origin and makes Better Auth reject the
+    // first request, so only list the origin when it is configured.
+    trustedOrigins: env.CORS_ORIGIN ? [env.CORS_ORIGIN] : [],
     secret: env.BETTER_AUTH_SECRET,
     advanced: {
       database: {
