@@ -618,3 +618,24 @@ MIT © [Muhammad Zahid Masruri](https://github.com/masrurimz)
 [Report Bug](https://github.com/masrurimz/betterz-stack-template/issues) · [Request Feature](https://github.com/masrurimz/betterz-stack-template/issues) · [Contribute](https://github.com/masrurimz/betterz-stack-template/pulls)
 
 </div>
+## Server memory: rules this template follows
+
+Long-running servers built from this template leaked about 0.13 MiB per page
+view until these were fixed. Keep them in mind when you add code:
+
+- **Build the start handler once.** `createStartHandler(...)` lives at module
+  scope in `apps/web/src/server.ts`. Never call it inside the request callback.
+  Per-request state (the i18n instance, the router, the `QueryClient`) belongs
+  in the `createRouter` callback, which TanStack runs once per request.
+- **Load translation catalogs once.** `loadMessages(locale)` in
+  `lib/lingui/i18n.ts` memoizes the merged catalogs per supported locale.
+- **Do not rebuild finished responses in a request middleware.** Wrapping the
+  result of `next()` in `new Response(...)` (to add security headers, say)
+  kept every rendered response reachable. Set headers before the page renders
+  instead, with `setResponseHeaders` from `@tanstack/react-start/server`.
+- **Set `CORS_ORIGIN`.** It is used as a Better Auth trusted origin; when it is
+  unset the template now lists no extra origin instead of an empty string.
+
+To check a change, build, start the server, send a few hundred requests to a
+page (for example `/?locale=id`) and watch the process memory: it should level
+off after warm-up instead of climbing with every request.
