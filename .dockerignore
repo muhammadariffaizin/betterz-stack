@@ -1,0 +1,14 @@
+node_modules
+**/node_modules
+.git
+.turbo
+.output
+.nitro
+.tanstack
+dist
+build
+# Never bake secrets into image layers; compose passes .env at runtime.
+.env
+**/.env
+**/.env.*
+!**/.env.example

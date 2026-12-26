@@ -1,0 +1,25 @@
+# Production: the image is built by .github/workflows/docker-image.yml and
+# pulled here, so the server never builds it.
+#
+#   cd apps/web
+#   docker compose -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Replace OWNER/REPO with the GitHub repository (lowercase). Set IMAGE_TAG to
+# the branch to run (main, staging). .env holds DATABASE_URL and the auth
+# settings; it is read at runtime and never baked into the image.
+services:
+  app:
+    image: ghcr.io/OWNER/REPO:${IMAGE_TAG:-main}
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    container_name: ${CONTAINER_NAME:-my-better-t-app}
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # Loopback only: a reverse proxy on the host (Caddy, nginx) serves it.
+      # Published on all interfaces, anyone with the server IP could skip the
+      # proxy and its TLS (and Docker bypasses ufw).
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
