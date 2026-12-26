@@ -4,7 +4,7 @@ import type { RouterClient } from '@orpc/server';
 import { createRouterClient } from '@orpc/server';
 import { createTanstackQueryUtils } from '@orpc/tanstack-query';
 import { createIsomorphicFn } from '@tanstack/react-start';
-import { getWebRequest } from '@tanstack/react-start/server';
+import { getRequest } from '@tanstack/react-start/server';
 import { createContext } from '@/lib/orpc/context';
 import router from '@/lib/orpc/router';
 
@@ -12,7 +12,7 @@ const getORPCClient = createIsomorphicFn()
   .server(() =>
     createRouterClient(router, {
       context: async () => {
-        const request = getWebRequest();
+        const request = getRequest();
         return await createContext({ request });
       },
     })
