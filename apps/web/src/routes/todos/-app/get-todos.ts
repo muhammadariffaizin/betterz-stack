@@ -1,7 +1,12 @@
-import { asc } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import { todo } from '@/lib/db/schema/todo';
-import { publicProcedure } from '@/lib/orpc';
+import { protectedProcedure } from '@/lib/orpc';
 
-export const getTodos = publicProcedure.handler(async ({ context }) => {
-  return await context.db.select().from(todo).orderBy(asc(todo.id));
+/** The caller's own todos. */
+export const getTodos = protectedProcedure.handler(async ({ context }) => {
+  return await context.db
+    .select()
+    .from(todo)
+    .where(eq(todo.userId, context.session.user.id))
+    .orderBy(asc(todo.id));
 });

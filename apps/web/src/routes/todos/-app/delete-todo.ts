@@ -1,11 +1,20 @@
-import { eq } from 'drizzle-orm';
+import { ORPCError } from '@orpc/server';
+import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { todo } from '@/lib/db/schema/todo';
-import { publicProcedure } from '@/lib/orpc';
+import { protectedProcedure } from '@/lib/orpc';
 
-export const deleteTodo = publicProcedure
+export const deleteTodo = protectedProcedure
   .input(z.object({ id: z.uuid() }))
   .handler(async ({ input, context }) => {
-    await context.db.delete(todo).where(eq(todo.id, input.id));
+    const deleted = await context.db
+      .delete(todo)
+      .where(
+        and(eq(todo.id, input.id), eq(todo.userId, context.session.user.id))
+      )
+      .returning({ id: todo.id });
+    if (deleted.length === 0) {
+      throw new ORPCError('NOT_FOUND', { message: 'Todo not found' });
+    }
     return { success: true };
   });
