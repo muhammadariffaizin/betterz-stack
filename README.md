@@ -49,13 +49,30 @@ A modern, type-safe, and scalable foundation for building full-stack application
 - **Hot Reload** - Instant feedback during development
 - **Git Hooks** - Automated code quality checks
 
+### 🛡️ **Secure by Default**
+Fixes found in production apps built on this template, so a new app starts with them:
+- **Security headers** on every response (`src/start.ts`): CSP frame/base/form rules, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and HSTS in production. They are set before render; rebuilding the finished Response instead leaked memory on every page view.
+- **API docs in development only**: `/api` and `/api/spec.json` map every endpoint, so production answers 404 there.
+- **Sign-in rate limits**: 5 sign-ins a minute, 5 sign-ups an hour, 5 password changes a minute, per client IP read from `x-forwarded-for`. Your reverse proxy must overwrite that header, not append to it.
+- **Request body limit**: the API refuses bodies over 1 MB (`MAX_BODY_BYTES` in `lib/orpc/body-limit.ts`) before reading them.
+- **Errors**: refusals are thrown as `ORPCError` (NOT_FOUND, FORBIDDEN, CONFLICT…) so the client gets the real status and message; anything else, including oRPC's own 500s, is logged with the procedure path. A test fails on a plain `throw new Error` in the router.
+- **Owned data**: the todo example is per user. Every query filters on `context.session.user.id`, and another user's row answers NOT_FOUND. Copy that pattern for your own tables.
+- **Auth address**: the browser sends auth requests to the page's own origin, so an image built in CI without your `.env` still works on your domain.
+- **One database pool** across hot reloads, so development no longer runs out of Postgres connections.
+
+### 🚢 **Deployment**
+- **Docker image** (`apps/web/Dockerfile`): Bun 1.4.5, `--frozen-lockfile` (a stale lockfile fails the build), runs as the non-root `bun` user. `.dockerignore` keeps `.env` out of the image.
+- **GitHub Actions** (`.github/workflows/docker-image.yml`) builds the image and pushes it to GHCR for `main` and `staging`, and only builds it for pull requests. Actions are pinned to commit SHAs; Dependabot proposes updates monthly.
+- **Production compose** (`apps/web/docker-compose.prod.yml`): pulls the image, publishes the port on `127.0.0.1` only, for a reverse proxy on the host. Set `OWNER/REPO` to your repository.
+- The development database (`docker-compose.yml`) listens on `127.0.0.1` only, with its password from `POSTGRES_PASSWORD`.
+
 ## 🚀 Quick Start
 
 ### Prerequisites
 
 Make sure you have the following installed:
 - **Node.js** 18+ ([Download](https://nodejs.org))
-- **Bun** 1.2+ ([Install](https://bun.sh))
+- **Bun** 1.4.5+ ([Install](https://bun.sh))
 - **Docker** ([Install](https://docker.com)) 
 - **Git** ([Install](https://git-scm.com))
 
