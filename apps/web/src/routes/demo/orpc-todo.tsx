@@ -1,9 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { orpc } from '@/lib/orpc/client';
 import { TodoForm } from '@/routes/todos/-components/todo-form';
 import { TodoList } from '@/routes/todos/-components/todo-list';
 
 export const Route = createFileRoute('/demo/orpc-todo')({
+  // Todos belong to the signed-in user.
+  beforeLoad: ({ context }) => {
+    if (!context.user) {
+      throw redirect({
+        to: '/auth/login',
+        search: (prev) => ({ ...prev, redirect: '/demo/orpc-todo' }),
+      });
+    }
+  },
   component: ORPCTodos,
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(

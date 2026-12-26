@@ -1,8 +1,8 @@
-import { serverOnly } from '@tanstack/react-start';
+import { createServerOnlyFn } from '@tanstack/react-start';
 import { auth } from '../auth';
 import { db } from '../db';
 
-export const createContext = serverOnly(
+export const createContext = createServerOnlyFn(
   async ({ request }: { request: Request }) => {
     const session = await auth.api.getSession({
       headers: request.headers,
@@ -11,6 +11,8 @@ export const createContext = serverOnly(
     return {
       session,
       db,
+      /** The caller's request headers, for Better Auth calls made on their behalf. */
+      headers: request.headers,
     };
   }
 );

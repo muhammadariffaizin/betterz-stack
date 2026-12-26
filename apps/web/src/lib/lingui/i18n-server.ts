@@ -1,9 +1,9 @@
-import { getWebRequest } from '@tanstack/react-start/server';
+import { getRequest } from '@tanstack/react-start/server';
 
 import { defaultLocale, isLocaleValid } from './i18n';
 
 export function getLocaleFromRequest() {
-  const request = getWebRequest();
+  const request = getRequest();
 
   if (request) {
     const url = new URL(request.url);

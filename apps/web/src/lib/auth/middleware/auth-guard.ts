@@ -1,5 +1,5 @@
 import { createMiddleware } from '@tanstack/react-start';
-import { getWebRequest, setResponseStatus } from '@tanstack/react-start/server';
+import { getRequest, setResponseStatus } from '@tanstack/react-start/server';
 import { auth } from '@/lib/auth';
 
 // https://tanstack.com/start/latest/docs/framework/react/middleware
@@ -10,7 +10,7 @@ import { auth } from '@/lib/auth';
  */
 export const authMiddleware = createMiddleware({ type: 'function' }).server(
   async ({ next }) => {
-    const { headers } = getWebRequest();
+    const { headers } = getRequest();
 
     const session = await auth.api.getSession({
       headers,

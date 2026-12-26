@@ -28,5 +28,15 @@
     "turbo": "^2.5.4",
     "ultracite": "5.1.2"
   },
-  "packageManager": "bun@1.2.15"
+  "overrides": {
+    "@tanstack/query-core": "^5.108.4",
+    "defu": "^6.1.7",
+    "devalue": "^5.9.3",
+    "dompurify": "^3.5.0",
+    "kysely": "^0.29.9",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "ws": "^8.23.1"
+  },
+  "packageManager": "bun@1.4.5"
 }

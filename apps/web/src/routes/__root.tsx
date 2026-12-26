@@ -10,6 +10,11 @@ import {
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { z } from 'zod';
 import Header from '../components/header';
+import {
+  defaultLocale,
+  dynamicActivate,
+  isLocaleValid,
+} from '../lib/lingui/i18n';
 import { orpc } from '../lib/orpc/client';
 import TanStackQueryLayout from '../lib/tanstack-query/layout';
 import appCss from '../styles/globals.css?url';
@@ -34,7 +39,18 @@ const rootSearchSchema = z.object({
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   validateSearch: rootSearchSchema,
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, search }) => {
+    // Activate the requested locale (?locale=) before rendering. On the client
+    // the catalog is normally already hydrated from the server, so this is a
+    // no-op. Catalogs are loaded once per locale (see loadMessages).
+    const locale =
+      search.locale && isLocaleValid(search.locale)
+        ? search.locale
+        : defaultLocale;
+    if (context.i18n.locale !== locale) {
+      await dynamicActivate(context.i18n, locale);
+    }
+
     /**
      * Load user session using unified oRPC architecture
      *
