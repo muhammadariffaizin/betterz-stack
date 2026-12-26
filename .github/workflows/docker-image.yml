@@ -1,16 +1,16 @@
 # Builds the web image on GitHub's runners (16 GB RAM) and pushes it to GHCR,
 # so the server only pulls a finished image instead of building it.
 #
-# Tags: ghcr.io/<owner>/<repo>:<branch> (staging, main) and :sha-<short>.
+# Tags: ghcr.io/<owner>/<repo>:<branch> (staging, main, master) and :sha-<short>.
 # Server deploy:  cd apps/web && docker compose pull && docker compose up -d
 name: Docker image
 
 on:
   push:
-    branches: [staging, main]
+    branches: [staging, main, master]
   # PRs only build (no push), to catch a broken image before it merges.
   pull_request:
-    branches: [staging, main]
+    branches: [staging, main, master]
   workflow_dispatch:
 
 concurrency:
