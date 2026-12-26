@@ -1,7 +1,7 @@
 import { serverOnly } from '@tanstack/react-start';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { reactStartCookies } from 'better-auth/react-start';
+import { tanstackStartCookies } from 'better-auth/tanstack-start';
 import { env } from '../../env/server';
 import { db } from '../db';
 import { generateUUID } from '../db/schema';
@@ -21,7 +21,7 @@ const getAuthConfig = serverOnly(() => {
     }),
 
     // https://www.better-auth.com/docs/integrations/tanstack#usage-tips
-    plugins: [reactStartCookies()],
+    plugins: [tanstackStartCookies()],
 
     // https://www.better-auth.com/docs/concepts/session-management#session-caching
     // session: {
@@ -53,6 +53,10 @@ const getAuthConfig = serverOnly(() => {
     trustedOrigins: env.CORS_ORIGIN ? [env.CORS_ORIGIN] : [],
     secret: env.BETTER_AUTH_SECRET,
     advanced: {
+      // Behind a reverse proxy the client address comes from its header (the
+      // proxy must overwrite x-forwarded-for). Without this, rate limiting
+      // cannot tell clients apart on better-auth 1.7+.
+      ipAddress: { ipAddressHeaders: ['x-forwarded-for', 'x-real-ip'] },
       database: {
         generateId: generateUUID,
       },
